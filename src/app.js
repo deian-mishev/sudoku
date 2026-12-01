@@ -27,7 +27,7 @@ function restore() {
 function save() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, version: 1, selected })); storageAvailable = true; }
   catch { storageAvailable = false; }
-  $('#save-status').innerHTML = storageAvailable ? '<svg><use href="#i-check"/></svg>Progress saved' : 'Saving unavailable';
+  $('#save-status').innerHTML = storageAvailable ? '<svg aria-hidden="true"><use href="#i-check"/></svg>Saved' : 'Saving unavailable';
   $('#save-status').title = storageAvailable ? 'Saved in this browser on this device' : 'Browser storage is unavailable. Keep this tab open to retain your game.';
 }
 function newGame(level) {
@@ -51,9 +51,10 @@ for (let row = 0; row < 9; row++) {
   }
   $('#board').append(wrapper);
 }
-for (let n = 1; n <= 9; n++) {
-  const button = document.createElement('button'); button.className = 'number-button'; button.dataset.number = n;
-  button.innerHTML = `<span>${n}</span><small>9</small>`; $('#number-pad').append(button);
+const eraseKey = $('#erase-button');
+for (let digit = 1; digit <= 9; digit++) {
+  const button = document.createElement('button'); button.className = 'number-button'; button.dataset.number = digit;
+  button.innerHTML = `<span>${digit}</span><small></small>`; eraseKey.before(button);
 }
 function render() {
   const selectedNumber = state.board[selected];
@@ -79,7 +80,8 @@ function render() {
   $('#mistakes').textContent = state.mistakes;
   $('#timer').textContent = formatTime(state.elapsed);
   $('#notes-button').setAttribute('aria-pressed', String(noteMode));
-  $('#notes-badge').textContent = noteMode ? 'ON' : 'OFF';
+  $('#notes-badge').textContent = noteMode ? 'On' : 'Off';
+  $('#pad-title').textContent = noteMode ? 'Pencil marks' : 'Number pad';
   $('#erase-button').disabled = paused || state.completed || selected < 0 || Boolean(state.givens[selected]) || (!state.board[selected] && !state.notes[selected]);
   $('#notes-button').disabled = paused || state.completed;
   $('#pause-button').disabled = state.completed;
@@ -88,13 +90,13 @@ function render() {
   $('#board').setAttribute('aria-hidden', String(paused));
   $('#pause-button').setAttribute('aria-label', paused ? 'Resume game' : 'Pause game');
   $('#pause-button use').setAttribute('href', paused ? '#i-play' : '#i-pause');
-  $('#control-tip').textContent = state.completed ? 'Puzzle complete. Take a well-earned breath.' : noteMode ? 'Notes are on. Tap a number to pencil it in.' : 'Select a cell, then choose a number.';
+  $('#control-tip').textContent = state.completed ? 'Solved. Choose New game to play again.' : paused ? 'Resume to enter numbers.' : noteMode ? 'Tap a number to add or remove a note.' : 'Tap a cell, then a number.';
   document.querySelectorAll('.number-button').forEach(button => {
     const n = Number(button.dataset.number), remaining = Math.max(0, 9 - state.board.filter(v => v === n).length);
-    button.querySelector('small').textContent = remaining;
+    button.querySelector('small').textContent = `${remaining} left`;
     button.classList.toggle('exhausted', remaining === 0);
     button.disabled = paused || state.completed;
-    button.setAttribute('aria-label', `Enter ${n}, ${remaining} remaining`);
+    button.setAttribute('aria-label', `${noteMode ? 'Toggle note' : 'Enter'} ${n}, ${remaining} remaining`);
   });
 }
 function select(index, focus = false) { selected = index; render(); if (focus) cells[index].focus({ preventScroll: true }); }
@@ -144,7 +146,7 @@ document.querySelectorAll('dialog').forEach(dialog => {
   });
 });
 document.querySelectorAll('[data-level]').forEach(button => button.addEventListener('click', () => {
-  newGame(button.dataset.level); $('#new-game-dialog').close(); toast(`${title(state.level)} puzzle ready. Enjoy your moment.`);
+  newGame(button.dataset.level); $('#new-game-dialog').close(); toast(`${title(state.level)} puzzle ready.`);
 }));
 document.addEventListener('keydown', event => {
   if (document.querySelector('dialog[open]') || /INPUT|SELECT|TEXTAREA/.test(event.target.tagName) || event.altKey) return;

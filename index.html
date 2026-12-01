@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#f9f8f5">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="description" content="A little time for your mind. Play free Sudoku, from easy to expert. No account, no distractions. Your progress stays on your device.">
   <title>Sudoku — a little time for your mind</title>
@@ -15,7 +15,7 @@
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
-    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-erase" viewBox="0 0 24 24"><path d="m14 3 7 7-11 11H6l-4-4L14 3ZM7 11l7 7M10 21h11"/></symbol>
     <symbol id="i-pencil" viewBox="0 0 24 24"><path d="m15 4 5 5M3 21l2-7L16 3a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L10 19l-7 2Z"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
@@ -23,49 +23,65 @@
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
-    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
   </defs></svg>
 
   <main class="game-shell">
-    <div class="page-heading"><div><h1>Sudoku</h1></div><span class="classic-tag"><svg><use href="#i-grid"/></svg> The original 9 × 9</span></div>
+    <div class="page-heading">
+      <h1>Sudoku</h1>
+      <button id="new-game-button" class="new-game-button" aria-haspopup="dialog" aria-controls="new-game-dialog"><svg aria-hidden="true"><use href="#i-plus"/></svg>New game</button>
+    </div>
     <section class="game" aria-label="Sudoku game">
       <div class="board-column">
         <div class="game-meta">
-          <button id="difficulty-button" class="difficulty-button" aria-label="Change difficulty"><span id="difficulty-label">Easy</span><svg><use href="#i-chevron"/></svg></button>
+          <button id="difficulty-button" class="difficulty-button" aria-labelledby="difficulty-action difficulty-label" aria-haspopup="dialog" aria-controls="new-game-dialog"><span id="difficulty-action" class="sr-only">Change difficulty:</span><span id="difficulty-label">Easy</span><svg aria-hidden="true"><use href="#i-chevron"/></svg></button>
           <span class="mistakes-label">Mistakes <strong id="mistakes">0</strong></span>
-          <div class="timer-group"><span id="timer" aria-label="Elapsed time">00:00</span><button class="icon-button small" id="pause-button" aria-label="Pause game"><svg><use href="#i-pause"/></svg></button></div>
+          <div class="timer-group"><span id="timer" role="timer" aria-label="Elapsed time">00:00</span><button class="icon-button" id="pause-button" aria-label="Pause game"><svg aria-hidden="true"><use href="#i-pause"/></svg></button></div>
         </div>
         <div class="board-wrap">
           <div id="board" class="board" role="grid" aria-label="Sudoku puzzle" aria-rowcount="9" aria-colcount="9"></div>
-          <div id="pause-overlay" class="pause-overlay" hidden><span class="pause-art"><svg><use href="#i-pause"/></svg></span><h2>A moment to pause.</h2><p>Your puzzle will be right here.</p><button class="primary-button" id="resume-button"><svg><use href="#i-play"/></svg>Resume game</button></div>
+          <div id="pause-overlay" class="pause-overlay" hidden>
+            <span class="state-mark" aria-hidden="true"><svg><use href="#i-pause"/></svg></span>
+            <h2>Game paused</h2>
+            <button class="primary-button" id="resume-button"><svg aria-hidden="true"><use href="#i-play"/></svg>Resume game</button>
+          </div>
         </div>
-        <div class="board-bottom"><span><strong id="filled-count">0</strong> of 81 filled</span><span id="save-status"><svg><use href="#i-check"/></svg>Progress saved</span></div>
-        <div class="progress-track" role="progressbar" aria-label="Board filled" aria-valuemin="0" aria-valuemax="81" aria-valuenow="0" id="progress"><span id="progress-fill"></span></div>
+        <div class="board-bottom">
+          <span><strong id="filled-count">0</strong> of 81 filled</span>
+          <div class="progress-track" role="progressbar" aria-label="Board filled" aria-valuemin="0" aria-valuemax="81" aria-valuenow="0" id="progress"><span id="progress-fill"></span></div>
+          <span id="save-status"><svg aria-hidden="true"><use href="#i-check"/></svg>Saved</span>
+        </div>
       </div>
 
       <aside class="controls" aria-label="Game controls">
-        <div class="desktop-intro"><span class="intro-icon"><svg><use href="#i-sun"/></svg></span><h2>Find your focus.</h2><p>One number at a time.</p></div>
-        <div class="tools">
-          <button id="erase-button" class="tool-button" aria-label="Erase selected cell"><span class="tool-icon"><svg><use href="#i-erase"/></svg></span><span>Erase</span></button>
-          <button id="notes-button" class="tool-button" aria-label="Toggle notes" aria-pressed="false"><span class="tool-icon"><svg><use href="#i-pencil"/></svg><span class="notes-badge" id="notes-badge">OFF</span></span><span>Notes</span></button>
+        <h2 class="pad-title" id="pad-title">Number pad</h2>
+        <div class="number-pad" id="number-pad" role="group" aria-labelledby="pad-title">
+          <button id="erase-button" class="erase-button" aria-label="Erase selected cell"><svg aria-hidden="true"><use href="#i-erase"/></svg><span>Erase</span></button>
+          <button id="notes-button" class="notes-button" aria-label="Pencil notes" aria-pressed="false"><svg aria-hidden="true"><use href="#i-pencil"/></svg>Notes <span id="notes-badge" aria-hidden="true">Off</span></button>
+          <p class="control-tip" id="control-tip">Tap a cell, then a number.</p>
         </div>
-        <div class="number-pad" id="number-pad" aria-label="Number pad"></div>
-        <button class="primary-button new-game-button" id="new-game-button">New game</button>
-        <p class="control-tip" id="control-tip">Select a cell, then choose a number.</p>
       </aside>
     </section>
-
   </main>
 
-  <dialog id="new-game-dialog" aria-labelledby="new-game-title"><div class="dialog-header"><span class="eyebrow">A FRESH START</span><button class="icon-button close-dialog" aria-label="Close"><svg><use href="#i-close"/></svg></button></div><h2 id="new-game-title">Find your challenge.</h2><p id="new-game-description">Choose a difficulty and settle in.</p><div class="difficulty-options">
-    <button data-level="easy"><span><strong>Easy</strong><small>Ease into your flow</small></span><span class="level-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
-    <button data-level="medium"><span><strong>Medium</strong><small>A little more to think about</small></span><span class="level-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
-    <button data-level="hard"><span><strong>Hard</strong><small>Connect the possibilities</small></span><span class="level-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
-    <button data-level="expert"><span><strong>Expert</strong><small>Take your thinking further</small></span><span class="level-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
-  </div><p class="dialog-footnote" id="replace-notice">Starting a new game replaces your current puzzle.</p></dialog>
+  <dialog id="new-game-dialog" aria-labelledby="new-game-title" aria-describedby="new-game-description">
+    <div class="dialog-heading"><h2 id="new-game-title">New game</h2><button class="icon-button close-dialog" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <p id="new-game-description">Choose a difficulty.</p>
+    <p id="replace-notice">Starting a new game replaces your current puzzle.</p>
+    <div class="difficulty-options">
+      <button data-level="easy">Easy<span class="level-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+      <button data-level="medium">Medium<span class="level-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+      <button data-level="hard">Hard<span class="level-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+      <button data-level="expert">Expert<span class="level-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+    </div>
+  </dialog>
 
-
-  <dialog id="win-dialog" class="win-dialog" aria-labelledby="win-title"><div class="win-art"><svg><use href="#i-check"/></svg></div><p class="eyebrow">ONE GRID. WELL SOLVED.</p><h2 id="win-title">Beautifully done.</h2><p>You made every number count.</p><div class="win-stats"><span><small>Difficulty</small><strong id="win-level"></strong></span><span><small>Time</small><strong id="win-time"></strong></span><span><small>Mistakes</small><strong id="win-mistakes"></strong></span></div><button class="primary-button" id="play-again-button">Play another</button><button class="text-button close-dialog">Admire your board</button></dialog>
+  <dialog id="win-dialog" class="win-dialog" aria-labelledby="win-title">
+    <span class="state-mark win-mark" aria-hidden="true"><svg><use href="#i-check"/></svg></span>
+    <h2 id="win-title">Puzzle complete!</h2>
+    <dl class="win-stats"><div><dt>Difficulty</dt><dd id="win-level"></dd></div><div><dt>Time</dt><dd id="win-time"></dd></div><div><dt>Mistakes</dt><dd id="win-mistakes"></dd></div></dl>
+    <button class="primary-button" id="play-again-button">Play another puzzle</button>
+    <button class="text-button close-dialog">View board</button>
+  </dialog>
   <div class="toast" id="toast" role="status" hidden></div>
   <div id="announcement" class="sr-only" aria-live="polite"></div>
   <noscript><p class="noscript">Please enable JavaScript to play. Sudoku runs entirely in your browser.</p></noscript>
